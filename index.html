@@ -249,58 +249,65 @@
             "Звёзды советуют сегодня не геройствовать. Если упаковка не открывается руками — сразу бери ножницы, не травмируй психику."
         ];
 
+        // При каждом новом открытии страницы начинаем с показа сохранённого предсказания.
+        // В течение открытой страницы чередуем его с репликой шара.
+        let showPredictionOnNextClick = true;
+
         function tellFortune() {
             const prediction = document.getElementById("prediction");
             const storageKey = "fortuneOrder";
-
-            /*
-            === ВКЛЮЧИТЬ ОГРАНИЧЕНИЕ «ОДНО ПРЕДСКАЗАНИЕ В ДЕНЬ» ===
-            Чтобы включить:
-            1. Удали строки-ограничители этого комментария: верхнюю /* и нижнюю *\/.
-            2. Раскомментируй также блок сохранения даты ниже, после показа предсказания.
-            */
-
-            
             const today = new Date().toLocaleDateString("sv-SE");
             const savedDate = localStorage.getItem("fortuneDate");
+            const savedPrediction = localStorage.getItem("fortuneToday");
+            const restingMessage = "Магический шар и так бесплатно работает. Дай отдохнуть ему до завтра, дружочек";
 
-            if (savedDate === today) {
-                const savedPrediction = localStorage.getItem("fortuneToday");
-                if (savedPrediction) {
+            // Если предсказание на сегодня уже есть, чередуем его с сообщением об отдыхе.
+            if (savedDate === today && savedPrediction) {
+                if (showPredictionOnNextClick) {
                     prediction.textContent = savedPrediction;
+                    showPredictionOnNextClick = false;
+                } else {
+                    prediction.textContent = restingMessage;
+                    showPredictionOnNextClick = true;
                 }
                 return;
             }
-            
 
-            let order = JSON.parse(localStorage.getItem(storageKey) || "null");
+            // Для нового дня берём следующее предсказание из персонального случайного порядка.
+            let order;
+            try {
+                order = JSON.parse(localStorage.getItem(storageKey) || "null");
+            } catch (error) {
+                order = null;
+            }
 
-            // Если списка ещё нет или все предсказания уже показаны — перемешиваем заново
+            // Если списка ещё нет или все предсказания уже показаны — перемешиваем заново.
             if (!Array.isArray(order) || order.length === 0) {
                 order = predictions.map((_, index) => index);
 
-                // Перемешивание Фишера — Йейтса
+                // Перемешивание Фишера — Йейтса.
                 for (let i = order.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [order[i], order[j]] = [order[j], order[i]];
                 }
+
+                // При новом круге не повторяем предсказание предыдущего дня подряд.
+                const previousPrediction = localStorage.getItem("fortuneToday");
+                if (order.length > 1 && predictions[order[order.length - 1]] === previousPrediction) {
+                    [order[order.length - 1], order[0]] = [order[0], order[order.length - 1]];
+                }
             }
 
-            // Берём следующее предсказание из персонального порядка
+            // Сохраняем остаток порядка и сегодняшнее предсказание.
             const index = order.pop();
+            const todaysPrediction = predictions[index];
 
             localStorage.setItem(storageKey, JSON.stringify(order));
-            prediction.textContent = predictions[index];
-            localStorage.setItem("fortuneToday", predictions[index]);
-
-            /*
-            === ЭТОТ БЛОК ТОЖЕ НУЖЕН ДЛЯ ОГРАНИЧЕНИЯ ===
-            Раскомментируй его, когда включишь проверку даты выше.
-            */
-
-            
+            localStorage.setItem("fortuneToday", todaysPrediction);
             localStorage.setItem("fortuneDate", today);
-            
+
+            prediction.textContent = todaysPrediction;
+            showPredictionOnNextClick = false;
         }
     </script>
 </body>
