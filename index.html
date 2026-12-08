@@ -259,7 +259,7 @@
             const today = new Date().toLocaleDateString("sv-SE");
             const savedDate = localStorage.getItem("fortuneDate");
             const savedPrediction = localStorage.getItem("fortuneToday");
-            const restingMessage = "Магический шар и так бесплатно работает. Дай отдохнуть ему до завтра, дружочек";
+            const restingMessage = "Предсказание на сегодня ты уже получил, дружочек. Заглядывай завтра за новым, а пока можешь ещё раз взглянуть на сегодняшнее.";
 
             // Если предсказание на сегодня уже есть, чередуем его с сообщением об отдыхе.
             if (savedDate === today && savedPrediction) {
