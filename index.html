@@ -265,8 +265,10 @@
             const savedDate = localStorage.getItem("fortuneDate");
 
             if (savedDate === today) {
-                prediction.textContent =
-                    "Магический шар и так бесплатно работает. Дай отдохнуть ему до завтра, дружочек.";
+                const savedPrediction = localStorage.getItem("fortuneToday");
+                if (savedPrediction) {
+                    prediction.textContent = savedPrediction;
+                }
                 return;
             }
             
@@ -289,6 +291,7 @@
 
             localStorage.setItem(storageKey, JSON.stringify(order));
             prediction.textContent = predictions[index];
+            localStorage.setItem("fortuneToday", predictions[index]);
 
             /*
             === ЭТОТ БЛОК ТОЖЕ НУЖЕН ДЛЯ ОГРАНИЧЕНИЯ ===
